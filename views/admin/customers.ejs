@@ -1,0 +1,70 @@
+<%- include('../partials/admin_layout_top') %>
+<div class="row g-4 align-items-start">
+  <section class="col-lg-7">
+    <form action="/admin/customers" method="get" class="d-flex gap-2 mb-3">
+      <input name="q" value="<%= q %>" class="form-control" style="max-width:320px" placeholder="Tìm theo tên, email hoặc số điện thoại...">
+      <button type="submit" class="btn btn-dark fw-semibold">Tìm</button>
+    </form>
+    <div class="tb-card overflow-hidden">
+      <table class="table tb-table mb-0">
+        <thead><tr><th class="ps-3">Khách hàng</th><th>Số điện thoại</th><th class="text-center">Số đơn</th><th>Trạng thái</th><th class="text-end pe-3">Thao tác</th></tr></thead>
+        <tbody>
+          <% customers.forEach(c => { %>
+            <tr style="<%= selected && selected.user_id === c.user_id ? 'background:#fdecee' : '' %>">
+              <td class="ps-3">
+                <a href="/admin/customers?selected=<%= c.user_id %>" class="fw-bold tb-link"><%= c.full_name %></a>
+                <div class="text-secondary" style="font-size:12px"><%= c.email %></div>
+              </td>
+              <td><%= c.phone %></td>
+              <td class="text-center fw-bold"><%= c.order_count %></td>
+              <td>
+                <% if (Number(c.status) === 1) { %><span class="tb-badge tb-badge-ok">Hoạt động</span><% } else { %><span class="tb-badge tb-badge-danger">Bị khóa</span><% } %>
+              </td>
+              <td class="text-end pe-3">
+                <form action="/admin/customers/<%= c.user_id %>/status" method="post" class="d-inline">
+                  <input type="hidden" name="status" value="<%= Number(c.status) === 1 ? '0' : '1' %>">
+                  <button type="submit" class="btn btn-sm <%= Number(c.status) === 1 ? 'btn-outline-danger' : 'btn-success' %>"><%= Number(c.status) === 1 ? 'Khóa' : 'Mở khóa' %></button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="col-lg-5">
+    <% if (selected) { %>
+      <div class="tb-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="fs-5 fw-bold m-0"><%= selected.full_name %></h2>
+          <% if (Number(selected.status) === 1) { %><span class="tb-badge tb-badge-ok">Hoạt động</span><% } else { %><span class="tb-badge tb-badge-danger">Bị khóa</span><% } %>
+        </div>
+        <div class="text-secondary mb-3" style="font-size:13.5px"><%= selected.email %> · <%= selected.phone %></div>
+        <% if (Number(selected.status) !== 1) { %>
+          <div class="alert alert-danger py-2" style="font-size:13px">Tài khoản đang bị khóa và không thể đăng nhập hoặc đặt hàng.</div>
+        <% } %>
+        <h3 class="fs-6 fw-bold mb-2">Lịch sử mua hàng (<%= customerOrders.length %> đơn)</h3>
+        <% if (!customerOrders.length) { %>
+          <div class="text-secondary" style="font-size:13.5px">Khách hàng chưa có đơn hàng nào.</div>
+        <% } else { %>
+          <div class="d-flex flex-column gap-2">
+            <% customerOrders.forEach(o => { const m = statusMeta[o.order_status]; %>
+              <div class="border rounded-3 p-2 px-3 d-flex justify-content-between align-items-center">
+                <div>
+                  <a href="/admin/orders?selected=<%= o.order_id %>" class="fw-bold tb-link"><%= o.order_code %></a>
+                  <div class="text-secondary" style="font-size:12px"><%= o.created_at %></div>
+                </div>
+                <div class="text-end">
+                  <span class="tb-badge <%= m.cls %>"><%= m.label %></span>
+                  <div class="fw-bold mt-1" style="font-size:13px"><%= formatVnd(o.total_amount) %></div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/admin_layout_bottom') %>

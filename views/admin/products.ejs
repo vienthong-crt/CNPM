@@ -1,0 +1,102 @@
+<%- include('../partials/admin_layout_top') %>
+<ul class="nav nav-pills gap-2 mb-3">
+  <li class="nav-item"><a href="/admin/products?tab=products" class="nav-link fw-semibold <%= tab === 'products' ? 'active bg-dark' : 'text-dark bg-white border' %>">Sản phẩm (<%= products.length %>)</a></li>
+  <li class="nav-item"><a href="/admin/products?tab=categories" class="nav-link fw-semibold <%= tab === 'categories' ? 'active bg-dark' : 'text-dark bg-white border' %>">Danh mục (<%= categories.length %>)</a></li>
+</ul>
+
+<% if (tab === 'categories') { %>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="tb-card overflow-hidden">
+        <table class="table tb-table mb-0">
+          <thead><tr><th class="ps-3">ID</th><th>Tên danh mục</th><th>Mô tả</th><th class="text-center">Số SP</th><th class="text-end pe-3">Thao tác</th></tr></thead>
+          <tbody>
+            <% categories.forEach(c => { %>
+              <tr>
+                <td class="ps-3"><%= c.category_id %></td>
+                <td class="fw-bold"><%= c.category_name %></td>
+                <td class="text-secondary" style="font-size:13px"><%= c.description || '—' %></td>
+                <td class="text-center"><span class="tb-badge tb-badge-info"><%= c.product_count %></span></td>
+                <td class="text-end pe-3">
+                  <form action="/admin/categories/<%= c.category_id %>/delete" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="tb-card p-4">
+        <h2 class="fs-5 fw-bold mb-3">Thêm danh mục mới</h2>
+        <form action="/admin/categories" method="post" class="d-flex flex-column gap-3">
+          <div><label class="form-label fw-semibold" style="font-size:13px">Tên danh mục</label><input name="category_name" class="form-control" required></div>
+          <div><label class="form-label fw-semibold" style="font-size:13px">Mô tả</label><textarea name="description" rows="2" class="form-control"></textarea></div>
+          <button type="submit" class="tb-btn-primary">Lưu danh mục</button>
+          <div class="text-secondary" style="font-size:12px">Tên danh mục duy nhất. Không thể xóa danh mục đang chứa sản phẩm.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% } else { %>
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+      <form action="/admin/products" method="get" class="d-flex gap-2 mb-3">
+        <input name="q" value="<%= q %>" class="form-control" style="max-width:300px" placeholder="Tìm sản phẩm theo tên...">
+        <button type="submit" class="btn btn-dark fw-semibold">Tìm</button>
+      </form>
+      <div class="tb-card overflow-hidden">
+        <table class="table tb-table mb-0">
+          <thead><tr><th class="ps-3">Sản phẩm</th><th>Danh mục</th><th>Giá bán</th><th class="text-center">Tồn kho</th><th class="text-center">Trạng thái</th><th class="text-end pe-3">Thao tác</th></tr></thead>
+          <tbody>
+            <% products.forEach(p => { %>
+              <tr>
+                <td class="ps-3 fw-semibold"><%= p.product_name %></td>
+                <td class="text-secondary"><%= p.category_name %></td>
+                <td class="fw-semibold"><%= formatVnd(p.price) %></td>
+                <td class="text-center fw-bold"><%= p.stock_quantity %></td>
+                <td class="text-center">
+                  <% if (Number(p.is_active) === 1) { %><span class="tb-badge tb-badge-ok">Hiển thị</span><% } else { %><span class="tb-badge tb-badge-danger">Đã ẩn</span><% } %>
+                </td>
+                <td class="text-end pe-3 text-nowrap">
+                  <form action="/admin/products/<%= p.product_id %>/toggle" method="post" class="d-inline">
+                    <input type="hidden" name="is_active" value="<%= Number(p.is_active) === 1 ? '0' : '1' %>">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary"><%= Number(p.is_active) === 1 ? 'Ẩn' : 'Hiện' %></button>
+                  </form>
+                  <form action="/admin/products/<%= p.product_id %>/delete" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="tb-card p-4">
+        <h2 class="fs-5 fw-bold mb-3">Thêm sản phẩm mới</h2>
+        <form action="/admin/products" method="post" class="d-flex flex-column gap-2">
+          <div><label class="form-label fw-semibold mb-1" style="font-size:13px">Tên sản phẩm</label><input name="product_name" class="form-control form-control-sm" required></div>
+          <div>
+            <label class="form-label fw-semibold mb-1" style="font-size:13px">Danh mục</label>
+            <select name="category_id" class="form-select form-select-sm">
+              <% categories.forEach(c => { %><option value="<%= c.category_id %>"><%= c.category_name %></option><% }) %>
+            </select>
+          </div>
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label fw-semibold mb-1" style="font-size:13px">Giá bán (₫)</label><input type="number" name="price" min="1000" class="form-control form-control-sm" required></div>
+            <div class="col-6"><label class="form-label fw-semibold mb-1" style="font-size:13px">Tồn kho đầu</label><input type="number" name="stock_quantity" min="0" value="10" class="form-control form-control-sm" required></div>
+          </div>
+          <div><label class="form-label fw-semibold mb-1" style="font-size:13px">Thông số kỹ thuật</label><textarea name="description" rows="2" class="form-control form-control-sm" placeholder="CPU: ... | RAM: ... | Bảo hành: ..."></textarea></div>
+          <div class="form-check my-1"><input class="form-check-input" type="checkbox" name="is_active" value="1" checked id="chkAct"><label class="form-check-label" for="chkAct" style="font-size:13px">Hiển thị trên website</label></div>
+          <button type="submit" class="tb-btn-primary">Lưu sản phẩm</button>
+          <div class="text-secondary" style="font-size:12px">Sản phẩm đã phát sinh đơn hàng sẽ tự động chuyển sang Ẩn thay vì xóa vật lý.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% } %>
+<%- include('../partials/admin_layout_bottom') %>

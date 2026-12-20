@@ -1,0 +1,139 @@
+<%- include('../partials/header') %>
+<main class="container py-4">
+  <% if (!filters.q && !filters.categoryId && !filters.priceRange && !filters.minPrice && !filters.maxPrice) { %>
+    <div class="row g-3 mb-4">
+      <div class="col-lg-8">
+        <div class="tb-hero d-flex flex-column justify-content-center h-100">
+          <div class="text-uppercase fw-semibold opacity-75 mb-2" style="font-size:13px;letter-spacing:.08em">Cửa hàng thiết bị điện tử Techbox</div>
+          <h1 class="fw-bolder mb-3" style="font-size:36px;line-height:1.18">Mua sắm thiết bị điện tử, đặt hàng chỉ trong vài phút</h1>
+          <p class="opacity-90 mb-4" style="font-size:16px;max-width:540px">Điện thoại, laptop, tai nghe và phụ kiện chính hãng. Tồn kho minh bạch, giữ hàng ngay khi đặt, thanh toán COD hoặc chuyển khoản.</p>
+          <div class="d-flex gap-3 flex-wrap">
+            <a href="#catalog" class="btn btn-light fw-bold px-4 py-2 rounded-3" style="color:#b3001b">Xem sản phẩm</a>
+            <% if (!currentUser) { %><a href="/register" class="btn btn-outline-light fw-bold px-4 py-2 rounded-3">Tạo tài khoản</a><% } %>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 d-flex flex-column gap-3">
+        <div class="tb-card p-3 flex-fill"><div class="fw-bold mb-1">Thanh toán linh hoạt</div><div class="text-secondary" style="font-size:14px">Chọn COD khi nhận hàng hoặc chuyển khoản theo mã đơn hàng.</div></div>
+        <div class="tb-card p-3 flex-fill"><div class="fw-bold mb-1">Theo dõi đơn hàng</div><div class="text-secondary" style="font-size:14px">Từ chờ duyệt, chuẩn bị hàng, đang giao đến đã giao.</div></div>
+        <div class="tb-card p-3 flex-fill"><div class="fw-bold mb-1">Tồn kho minh bạch</div><div class="text-secondary" style="font-size:14px">Trừ/giữ tồn kho ngay khi đặt hàng, hoàn kho tự động khi hủy đơn.</div></div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <% categories.forEach(c => { %>
+        <div class="col-6 col-md-3">
+          <a href="/?category=<%= c.category_id %>" class="tb-card p-3 d-flex align-items-center gap-3 h-100 tb-link">
+            <span class="rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:46px;height:46px;background:#fdecee;color:#b3001b;font-weight:800"><%= c.category_name.charAt(0) %></span>
+            <div>
+              <div class="fw-bold text-dark"><%= c.category_name %></div>
+              <div class="text-secondary" style="font-size:13px"><%= c.product_count %> sản phẩm</div>
+            </div>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <div class="row g-4" id="catalog">
+    <aside class="col-lg-3">
+      <form action="/" method="get" class="tb-card p-3 d-flex flex-column gap-3">
+        <input type="hidden" name="q" value="<%= filters.q %>">
+        <input type="hidden" name="sort" value="<%= filters.sort %>">
+        <h2 class="fs-5 fw-bold m-0">Bộ lọc</h2>
+        <div>
+          <div class="fw-semibold mb-2" style="font-size:14px">Danh mục</div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="category" value="" id="catAll" <%= !filters.categoryId ? 'checked' : '' %>><label class="form-check-label" for="catAll">Tất cả</label></div>
+          <% categories.forEach(c => { %>
+            <div class="form-check"><input class="form-check-input" type="radio" name="category" value="<%= c.category_id %>" id="cat<%= c.category_id %>" <%= filters.categoryId === c.category_id ? 'checked' : '' %>><label class="form-check-label" for="cat<%= c.category_id %>"><%= c.category_name %></label></div>
+          <% }) %>
+        </div>
+        <div>
+          <div class="fw-semibold mb-2" style="font-size:14px">Khoảng giá</div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="price" value="" id="prAll" <%= !filters.priceRange ? 'checked' : '' %>><label class="form-check-label" for="prAll">Tất cả mức giá</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="price" value="under5" id="pr1" <%= filters.priceRange === 'under5' ? 'checked' : '' %>><label class="form-check-label" for="pr1">Dưới 5 triệu</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="price" value="5to15" id="pr2" <%= filters.priceRange === '5to15' ? 'checked' : '' %>><label class="form-check-label" for="pr2">5 – 15 triệu</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="price" value="over15" id="pr3" <%= filters.priceRange === 'over15' ? 'checked' : '' %>><label class="form-check-label" for="pr3">Trên 15 triệu</label></div>
+        </div>
+        <div>
+          <div class="fw-semibold mb-2" style="font-size:14px">Tình trạng</div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="inStock" value="1" id="chkStock" <%= filters.inStock ? 'checked' : '' %>><label class="form-check-label" for="chkStock">Chỉ hiện sản phẩm còn hàng</label></div>
+        </div>
+        <button type="submit" class="btn btn-dark fw-bold rounded-3 py-2">Áp dụng bộ lọc</button>
+        <a href="/" class="btn btn-outline-secondary btn-sm rounded-3">Xóa bộ lọc</a>
+      </form>
+    </aside>
+
+    <section class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h2 class="fs-4 fw-bold m-0"><%= filters.q ? ('Kết quả tìm kiếm: "' + filters.q + '"') : (filters.categoryId ? (categories.find(c => c.category_id === filters.categoryId)?.category_name || 'Sản phẩm') : 'Tất cả sản phẩm') %></h2>
+          <div class="text-secondary" style="font-size:13px">Hiển thị <%= products.length %> / <%= pagination.total %> sản phẩm đang mở bán</div>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size:13px">
+          <span class="text-secondary">Sắp xếp:</span>
+          <% const mkSort = (s) => `/?q=${encodeURIComponent(filters.q)}&category=${filters.categoryId || ''}&price=${filters.priceRange}&inStock=${filters.inStock ? '1' : ''}&sort=${s}`; %>
+          <a href="<%= mkSort('newest') %>" class="btn btn-sm rounded-pill <%= filters.sort === 'newest' ? 'btn-dark' : 'btn-outline-secondary' %>">Mới nhất</a>
+          <a href="<%= mkSort('price_asc') %>" class="btn btn-sm rounded-pill <%= filters.sort === 'price_asc' ? 'btn-dark' : 'btn-outline-secondary' %>">Giá tăng dần</a>
+          <a href="<%= mkSort('price_desc') %>" class="btn btn-sm rounded-pill <%= filters.sort === 'price_desc' ? 'btn-dark' : 'btn-outline-secondary' %>">Giá giảm dần</a>
+          <a href="<%= mkSort('name_asc') %>" class="btn btn-sm rounded-pill <%= filters.sort === 'name_asc' ? 'btn-dark' : 'btn-outline-secondary' %>">Tên A–Z</a>
+        </div>
+      </div>
+
+      <% if (!products.length) { %>
+        <div class="tb-card p-5 text-center">
+          <div class="fw-bold fs-5 mb-2">Không tìm thấy sản phẩm phù hợp</div>
+          <a href="/" class="tb-btn-primary d-inline-block mt-2">Xem tất cả sản phẩm</a>
+        </div>
+      <% } else { %>
+        <div class="row g-3">
+          <% products.forEach(p => { %>
+            <div class="col-sm-6 col-xl-3">
+              <div class="tb-prod-card">
+                <a href="/products/<%= p.product_id %>" class="tb-prod-thumb">
+                  <img src="<%= p.image_url %>" alt="<%= p.product_name %>">
+                </a>
+                <div class="p-3 d-flex flex-column gap-2 flex-grow-1">
+                  <div class="text-uppercase text-secondary fw-semibold" style="font-size:11px"><%= p.category_name %></div>
+                  <a href="/products/<%= p.product_id %>" class="fw-bold tb-link" style="font-size:15px;line-height:1.35"><%= p.product_name %></a>
+                  <div class="text-secondary" style="font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"><%= (p.description || '').replace(/\|/g, '·') %></div>
+                  <div class="mt-auto pt-2 d-flex flex-column gap-2">
+                    <div class="tb-price"><%= formatVnd(p.price) %></div>
+                    <div>
+                      <% if (Number(p.stock_quantity) === 0) { %>
+                        <span class="tb-badge tb-badge-danger">Hết hàng</span>
+                      <% } else if (Number(p.stock_quantity) < 5) { %>
+                        <span class="tb-badge tb-badge-warn">Sắp hết · còn <%= p.stock_quantity %></span>
+                      <% } else { %>
+                        <span class="tb-badge tb-badge-ok">Còn <%= p.stock_quantity %> sản phẩm</span>
+                      <% } %>
+                    </div>
+                    <% if (Number(p.stock_quantity) > 0) { %>
+                      <form action="/cart/add" method="post">
+                        <input type="hidden" name="product_id" value="<%= p.product_id %>">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="tb-btn-primary w-100 py-2" style="font-size:13.5px">Thêm vào giỏ hàng</button>
+                      </form>
+                    <% } else { %>
+                      <button type="button" disabled class="btn btn-secondary w-100 py-2 rounded-3 fw-semibold" style="font-size:13.5px">Tạm hết hàng</button>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+
+        <% if (pagination.totalPages > 1) { %>
+          <nav class="mt-4 d-flex justify-content-center gap-2">
+            <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+              <a href="/?q=<%= encodeURIComponent(filters.q) %>&category=<%= filters.categoryId || '' %>&price=<%= filters.priceRange %>&inStock=<%= filters.inStock ? '1' : '' %>&sort=<%= filters.sort %>&page=<%= i %>"
+                 class="btn btn-sm <%= i === pagination.page ? 'tb-btn-primary' : 'btn-outline-secondary' %> rounded-3 px-3"><%= i %></a>
+            <% } %>
+          </nav>
+        <% } %>
+      <% } %>
+    </section>
+  </div>
+</main>
+<%- include('../partials/footer') %>

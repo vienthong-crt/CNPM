@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/techbox.css">
+</head>
+<body>
+<div class="tb-auth-split">
+  <div class="tb-auth-left">
+    <a href="/" class="d-flex align-items-center gap-2 text-white fw-bolder fs-4">
+      <span class="rounded-3 bg-white bg-opacity-25 d-inline-flex align-items-center justify-content-center" style="width:40px;height:40px">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+      </span>
+      Techbox
+    </a>
+    <div>
+      <h1 class="fw-bolder mb-3" style="font-size:38px;line-height:1.18">Đăng nhập để mua sắm và theo dõi đơn hàng</h1>
+      <ul class="opacity-90 ps-3" style="font-size:16px;line-height:2">
+        <li>Giỏ hàng đồng bộ theo tài khoản khách hàng</li>
+        <li>Lưu nhiều địa chỉ và số điện thoại giao nhận</li>
+        <li>Thanh toán COD hoặc chuyển khoản theo mã đơn</li>
+        <li>Đánh giá sản phẩm sau khi nhận hàng thành công</li>
+      </ul>
+    </div>
+    <div class="opacity-75" style="font-size:13px">© 2026 Techbox · <%= store.address %></div>
+  </div>
+  <div class="d-flex align-items-center justify-content-center p-4 bg-light">
+    <div class="tb-card p-4 p-md-5 w-100" style="max-width:460px">
+      <div class="btn-group w-100 mb-4 p-1 rounded-3" style="background:#f1f3f6">
+        <a href="/login" class="btn btn-light fw-bold shadow-sm rounded-3">Đăng nhập</a>
+        <a href="/register" class="btn text-secondary fw-semibold rounded-3">Đăng ký</a>
+      </div>
+      <h2 class="fw-bold fs-4 mb-1">Chào mừng quay lại</h2>
+      <p class="text-secondary mb-4" style="font-size:14px">Nhập email và mật khẩu đã đăng ký.</p>
+      <% if (flash) { %><div class="alert alert-<%= flash.type %> py-2" style="font-size:14px"><%= flash.message %></div><% } %>
+      <% if (error) { %><div class="alert alert-danger py-2" style="font-size:14px"><%= error %></div><% } %>
+      <form action="/login" method="post" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label fw-semibold" style="font-size:14px">Email</label>
+          <input type="email" name="email" value="<%= email %>" class="form-control form-control-lg" placeholder="nguyenvana@techbox.vn" required>
+        </div>
+        <div>
+          <label class="form-label fw-semibold" style="font-size:14px">Mật khẩu</label>
+          <input type="password" name="password" class="form-control form-control-lg" placeholder="Nhập mật khẩu" required>
+        </div>
+        <button type="submit" class="tb-btn-primary py-3 mt-1">Đăng nhập</button>
+      </form>
+      <div class="mt-4 p-3 rounded-3 bg-light border" style="font-size:12.5px">
+        <div class="fw-bold mb-1">Tài khoản thử nghiệm:</div>
+        <div>Khách hàng: <code>nguyenvana@techbox.vn</code> / <code>123456</code></div>
+        <div>Quản trị viên: <code>admin@techbox.vn</code> / <code>admin123</code></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

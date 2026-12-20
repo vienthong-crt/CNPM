@@ -1,0 +1,98 @@
+<%- include('../partials/admin_layout_top') %>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="tb-card p-3">
+      <div class="text-secondary fw-semibold" style="font-size:13px">Tổng doanh thu (đơn Đã giao)</div>
+      <div class="fw-bolder fs-3 mt-1" style="color:#b3001b"><%= formatVnd(stats.revenue) %></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="tb-card p-3">
+      <div class="text-secondary fw-semibold" style="font-size:13px">Tổng số đơn hàng</div>
+      <div class="fw-bolder fs-3 mt-1"><%= stats.totalOrders %></div>
+      <div class="text-secondary" style="font-size:12px">Mọi trạng thái</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="tb-card p-3">
+      <div class="text-secondary fw-semibold" style="font-size:13px">Đơn chờ duyệt</div>
+      <div class="fw-bolder fs-3 mt-1" style="color:#7a4e00"><%= stats.pendingOrders %></div>
+      <a href="/admin/orders?status=ChoDuyet" style="font-size:12px;color:#b3001b;font-weight:700">Xử lý ngay →</a>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="tb-card p-3">
+      <div class="text-secondary fw-semibold" style="font-size:13px">Sản phẩm sắp hết hàng</div>
+      <div class="fw-bolder fs-3 mt-1" style="color:#8e0014"><%= stats.lowStockCount %></div>
+      <div class="text-secondary" style="font-size:12px">Tồn kho dưới 5</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="tb-card p-4 h-100">
+      <h2 class="fs-5 fw-bold mb-3">Phân bố đơn hàng theo trạng thái</h2>
+      <% const keys = ['ChoDuyet','DangChuanBi','DangGiao','DaGiao','DaHuy'];
+         const maxC = Math.max(1, ...Object.values(stats.statusCounts)); %>
+      <div class="d-flex flex-column gap-3">
+        <% keys.forEach(k => { const c = stats.statusCounts[k] || 0; const pct = Math.round(c * 100 / maxC); %>
+          <div>
+            <div class="d-flex justify-content-between mb-1" style="font-size:13.5px">
+              <span class="fw-semibold"><%= statusMeta[k].label %></span>
+              <strong><%= c %> đơn</strong>
+            </div>
+            <div class="progress" style="height:10px">
+              <div class="progress-bar <%= k === 'DaGiao' ? 'bg-success' : (k === 'DaHuy' ? 'bg-danger' : (k === 'ChoDuyet' ? 'bg-warning' : 'bg-primary')) %>" style="width:<%= pct %>%"></div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="tb-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fs-5 fw-bold m-0">Cảnh báo sắp hết hàng</h2>
+        <a href="/admin/inventory" style="font-size:13px;color:#b3001b;font-weight:700">Nhập kho →</a>
+      </div>
+      <% if (!stats.lowStockRows.length) { %>
+        <div class="text-secondary" style="font-size:14px">Tất cả sản phẩm đều có tồn kho ổn định (>= 5).</div>
+      <% } else { %>
+        <table class="table tb-table mb-0">
+          <thead><tr><th>Sản phẩm</th><th class="text-end">Tồn kho</th></tr></thead>
+          <tbody>
+            <% stats.lowStockRows.forEach(p => { %>
+              <tr>
+                <td class="fw-semibold"><%= p.product_name %></td>
+                <td class="text-end">
+                  <% if (Number(p.stock_quantity) === 0) { %><span class="tb-badge tb-badge-danger">Hết hàng</span>
+                  <% } else { %><span class="tb-badge tb-badge-warn">Còn <%= p.stock_quantity %></span><% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="tb-card p-4">
+  <h2 class="fs-5 fw-bold mb-3">Top sản phẩm bán chạy (không tính đơn đã hủy)</h2>
+  <table class="table tb-table mb-0">
+    <thead><tr><th>Sản phẩm</th><th class="text-center">Đã bán</th><th class="text-end">Đơn giá</th><th class="text-end">Tổng giá trị</th></tr></thead>
+    <tbody>
+      <% stats.topProducts.forEach(tp => { %>
+        <tr>
+          <td class="fw-semibold"><%= tp.product_name %></td>
+          <td class="text-center fw-bold"><%= tp.sold_qty %></td>
+          <td class="text-end"><%= formatVnd(tp.price) %></td>
+          <td class="text-end fw-bold" style="color:#b3001b"><%= formatVnd(tp.gross) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/admin_layout_bottom') %>

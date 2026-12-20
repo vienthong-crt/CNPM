@@ -1,0 +1,109 @@
+<%- include('../partials/header') %>
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-3">
+    <h1 class="fw-bolder fs-2 m-0">Giỏ hàng và đặt hàng</h1>
+    <div class="text-secondary" style="font-size:14px"><strong style="color:#b3001b">1. Giỏ hàng</strong> › <strong style="color:#b3001b">2. Thông tin nhận hàng</strong> › 3. Xác nhận</div>
+  </div>
+
+  <% if (!items.length) { %>
+    <div class="tb-card p-5 text-center">
+      <div class="fw-bold fs-4 mb-2">Giỏ hàng của bạn đang trống</div>
+      <p class="text-secondary mb-3">Hãy chọn thêm sản phẩm điện tử để tiến hành đặt hàng.</p>
+      <a href="/" class="tb-btn-primary d-inline-block">Tiếp tục mua sắm</a>
+    </div>
+  <% } else { %>
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-8 d-flex flex-column gap-4">
+        <section class="tb-card overflow-hidden">
+          <table class="table tb-table mb-0">
+            <thead><tr><th class="ps-4">Sản phẩm</th><th>Đơn giá</th><th style="width:150px">Số lượng</th><th class="text-end">Thành tiền</th><th class="pe-3"></th></tr></thead>
+            <tbody>
+              <% items.forEach(it => { %>
+                <tr>
+                  <td class="ps-4">
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="<%= it.image_url %>" alt="<%= it.product_name %>" style="width:62px;height:52px;object-fit:contain;background:#f1f3f6;border-radius:8px;padding:4px">
+                      <div>
+                        <a href="/products/<%= it.product_id %>" class="fw-bold tb-link"><%= it.product_name %></a>
+                        <div class="text-secondary" style="font-size:12.5px">Tồn kho: <%= it.stock_quantity %></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="fw-semibold"><%= formatVnd(it.price) %></td>
+                  <td>
+                    <form action="/cart/items/<%= it.cart_item_id %>/update" method="post" class="d-flex gap-1 align-items-center">
+                      <input type="number" name="quantity" value="<%= it.quantity %>" min="1" max="<%= it.stock_quantity %>" class="form-control form-control-sm text-center fw-bold" style="width:62px">
+                      <button type="submit" class="btn btn-sm btn-outline-secondary">Lưu</button>
+                    </form>
+                  </td>
+                  <td class="text-end fw-bolder"><%= formatVnd(it.line_total) %></td>
+                  <td class="pe-3 text-end">
+                    <form action="/cart/items/<%= it.cart_item_id %>/delete" method="post"><button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button></form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="tb-card p-4">
+          <h2 class="fs-5 fw-bold mb-3">Thông tin nhận hàng</h2>
+          <form id="checkoutForm" action="/checkout" method="post" class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" style="font-size:14px">Họ tên người nhận</label>
+              <input name="recipient_name" value="<%= currentUser.full_name %>" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" style="font-size:14px">Số điện thoại nhận hàng</label>
+              <input name="recipient_phone" value="<%= defaultPhone %>" class="form-control" placeholder="10 chữ số" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" style="font-size:14px">Địa chỉ giao hàng chi tiết</label>
+              <input name="shipping_address" value="<%= defaultAddress %>" class="form-control" placeholder="Số nhà, đường, phường/xã, TP..." required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" style="font-size:14px">Ghi chú đơn hàng <span class="text-secondary fw-normal">(không bắt buộc)</span></label>
+              <textarea name="note" rows="2" class="form-control" placeholder="Ví dụ: giao giờ hành chính, gọi trước khi đến"></textarea>
+            </div>
+            <input type="hidden" name="payment_method" id="payInput" value="COD">
+          </form>
+        </section>
+      </div>
+
+      <aside class="col-lg-4">
+        <section class="tb-card p-4 d-flex flex-column gap-3">
+          <h2 class="fs-5 fw-bold m-0">Thanh toán</h2>
+          <label class="border border-2 rounded-3 p-3 d-flex gap-2 align-items-start" style="cursor:pointer;border-color:#b3001b!important;background:#fdecee" id="lblCod">
+            <input type="radio" name="pm" value="COD" checked onclick="setPay('COD')" class="mt-1">
+            <div><div class="fw-bold">COD</div><div class="text-secondary" style="font-size:13px">Thanh toán tiền mặt khi nhận hàng</div></div>
+          </label>
+          <label class="border border-2 rounded-3 p-3 d-flex gap-2 align-items-start" style="cursor:pointer" id="lblBank">
+            <input type="radio" name="pm" value="Bank" onclick="setPay('Bank')" class="mt-1">
+            <div><div class="fw-bold">Chuyển khoản ngân hàng</div><div class="text-secondary" style="font-size:13px">Chuyển khoản theo mã đơn hàng</div></div>
+          </label>
+          <div id="bankBox" class="rounded-3 p-3 bg-light border" style="font-size:13px;display:none">
+            <div class="d-flex justify-content-between"><span class="text-secondary">Ngân hàng</span><strong><%= store.bankName %></strong></div>
+            <div class="d-flex justify-content-between"><span class="text-secondary">Số tài khoản</span><strong><%= store.bankAccount %></strong></div>
+            <div class="d-flex justify-content-between"><span class="text-secondary">Chủ tài khoản</span><strong><%= store.bankHolder %></strong></div>
+            <div class="d-flex justify-content-between"><span class="text-secondary">Nội dung</span><strong>Mã đơn hàng (sau khi đặt)</strong></div>
+            <div class="text-warning-emphasis mt-2">Đơn chưa thanh toán giữ tối đa 24 giờ; Admin đối soát sao kê để xác nhận, quá hạn sẽ hủy đơn và hoàn tồn kho.</div>
+          </div>
+          <hr class="my-1">
+          <div class="d-flex justify-content-between"><span class="text-secondary">Tạm tính (<%= cartCount %> sản phẩm)</span><strong><%= formatVnd(subtotal) %></strong></div>
+          <div class="d-flex justify-content-between align-items-baseline"><strong class="fs-5">Tổng thanh toán</strong><strong class="fs-3" style="color:#b3001b"><%= formatVnd(subtotal) %></strong></div>
+          <button type="submit" form="checkoutForm" class="tb-btn-primary w-100 py-3 fs-6">Xác nhận đặt hàng</button>
+          <div class="text-center text-secondary" style="font-size:12.5px">Hệ thống kiểm tra và giữ/trừ tồn kho ngay khi đặt hàng thành công. Đơn mới ở trạng thái Chờ duyệt.</div>
+        </section>
+      </aside>
+    </div>
+    <script>
+      function setPay(m) {
+        document.getElementById('payInput').value = m;
+        document.getElementById('bankBox').style.display = m === 'Bank' ? 'block' : 'none';
+        document.getElementById('lblCod').style.cssText = m === 'COD' ? 'cursor:pointer;border-color:#b3001b!important;background:#fdecee' : 'cursor:pointer';
+        document.getElementById('lblBank').style.cssText = m === 'Bank' ? 'cursor:pointer;border-color:#b3001b!important;background:#fdecee' : 'cursor:pointer';
+      }
+    </script>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

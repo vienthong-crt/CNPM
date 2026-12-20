@@ -1,0 +1,72 @@
+<%- include('../partials/admin_layout_top') %>
+<div class="row g-4 align-items-start">
+  <div class="col-lg-8 d-flex flex-column gap-4">
+    <section class="tb-card overflow-hidden">
+      <div class="p-3 px-4 border-bottom"><h2 class="fs-5 fw-bold m-0">Tồn kho hiện tại</h2></div>
+      <table class="table tb-table mb-0">
+        <thead><tr><th class="ps-4">Sản phẩm</th><th>Danh mục</th><th class="text-center">Tồn kho</th><th class="pe-4">Tình trạng</th></tr></thead>
+        <tbody>
+          <% stocks.forEach(s => { %>
+            <tr>
+              <td class="ps-4 fw-semibold"><%= s.product_name %></td>
+              <td class="text-secondary"><%= s.category_name %></td>
+              <td class="text-center fw-bolder"><%= s.stock_quantity %></td>
+              <td class="pe-4">
+                <% if (Number(s.stock_quantity) === 0) { %><span class="tb-badge tb-badge-danger">Hết hàng</span>
+                <% } else if (Number(s.stock_quantity) < 5) { %><span class="tb-badge tb-badge-warn">Sắp hết</span>
+                <% } else { %><span class="tb-badge tb-badge-ok">Ổn định</span><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="tb-card overflow-hidden">
+      <div class="p-3 px-4 border-bottom"><h2 class="fs-5 fw-bold m-0">Lịch sử biến động kho</h2></div>
+      <table class="table tb-table mb-0">
+        <thead><tr><th class="ps-4">Thời điểm</th><th>Sản phẩm</th><th>Loại</th><th class="text-end">Thay đổi</th><th class="pe-4">Ghi chú</th></tr></thead>
+        <tbody>
+          <% logs.forEach(l => { %>
+            <tr>
+              <td class="ps-4 text-secondary" style="font-size:12.5px"><%= l.created_at %></td>
+              <td class="fw-semibold"><%= l.product_name %></td>
+              <td>
+                <% if (l.action_type === 'NhapKho') { %><span class="tb-badge tb-badge-ok">Nhập kho</span>
+                <% } else if (l.action_type === 'TruTonKho') { %><span class="tb-badge tb-badge-warn">Trừ tồn kho</span>
+                <% } else { %><span class="tb-badge tb-badge-info">Hoàn tồn kho</span><% } %>
+              </td>
+              <td class="text-end fw-bolder <%= Number(l.change_quantity) > 0 ? 'text-success' : 'text-warning-emphasis' %>"><%= Number(l.change_quantity) > 0 ? '+' + l.change_quantity : l.change_quantity %></td>
+              <td class="pe-4 text-secondary" style="font-size:13px"><%= l.note || '' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <aside class="col-lg-4">
+    <div class="tb-card p-4">
+      <h2 class="fs-5 fw-bold mb-3">Nhập kho bổ sung</h2>
+      <form action="/admin/inventory/import" method="post" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label fw-semibold" style="font-size:13px">Sản phẩm</label>
+          <select name="product_id" class="form-select">
+            <% stocks.forEach(s => { %><option value="<%= s.product_id %>"><%= s.product_name %> (hiện có: <%= s.stock_quantity %>)</option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="form-label fw-semibold" style="font-size:13px">Số lượng nhập thêm</label>
+          <input type="number" name="quantity" min="1" class="form-control" placeholder="Số nguyên dương" required>
+        </div>
+        <div>
+          <label class="form-label fw-semibold" style="font-size:13px">Ghi chú</label>
+          <input name="note" class="form-control" placeholder="Ví dụ: nhập lô hàng mới">
+        </div>
+        <button type="submit" class="tb-btn-primary py-2">Xác nhận nhập kho</button>
+        <div class="text-secondary" style="font-size:12.5px">Tồn kho tự động trừ khi khách đặt hàng thành công và tự động hoàn lại khi đơn hàng bị hủy, từ chối hoặc giao thất bại.</div>
+      </form>
+    </div>
+  </aside>
+</div>
+<%- include('../partials/admin_layout_bottom') %>

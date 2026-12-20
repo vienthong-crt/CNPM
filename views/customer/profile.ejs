@@ -1,0 +1,125 @@
+<%- include('../partials/header') %>
+<div style="height:140px;background:linear-gradient(120deg,#8e0014,#b3001b)"></div>
+<main class="container pb-5">
+  <div class="d-flex align-items-end gap-4" style="margin-top:-56px;margin-bottom:20px">
+    <div class="rounded-circle border border-4 border-white d-flex align-items-center justify-content-center shadow" style="width:112px;height:112px;background:#fdecee;color:#b3001b;font-size:40px;font-weight:800">
+      <%= currentUser.full_name.charAt(0).toUpperCase() %>
+    </div>
+    <div class="pb-1">
+      <h1 class="fw-bolder m-0 fs-3"><%= currentUser.full_name %></h1>
+      <div class="text-secondary" style="font-size:14px">Khách hàng · <%= currentUser.email %></div>
+    </div>
+  </div>
+
+  <div class="tb-card p-3 mb-4">
+    <div class="row text-center g-2">
+      <div class="col-3"><a href="/orders" class="d-block p-2 tb-link"><div class="fw-bolder fs-4"><%= orderCount %></div><div class="text-secondary" style="font-size:13px">Đơn hàng</div></a></div>
+      <div class="col-3"><a href="/orders" class="d-block p-2 tb-link"><div class="fw-bolder fs-4"><%= shippingCount %></div><div class="text-secondary" style="font-size:13px">Đang giao</div></a></div>
+      <div class="col-3"><a href="/cart" class="d-block p-2 tb-link"><div class="fw-bolder fs-4"><%= cartCount %></div><div class="text-secondary" style="font-size:13px">Trong giỏ</div></a></div>
+      <div class="col-3"><a href="/orders" class="d-block p-2 tb-link"><div class="fw-bolder fs-4">★</div><div class="text-secondary" style="font-size:13px">Đánh giá của tôi</div></a></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <div class="tb-card p-2 d-flex flex-column gap-1 fw-semibold" style="font-size:14.5px">
+        <a href="#info" class="p-2 px-3 rounded-3" style="background:#fdecee;color:#b3001b">Thông tin cá nhân</a>
+        <a href="#addresses" class="p-2 px-3 rounded-3 tb-link">Sổ địa chỉ (<%= addresses.length %>)</a>
+        <a href="#phones" class="p-2 px-3 rounded-3 tb-link">Số điện thoại (<%= phones.length %>)</a>
+        <a href="/orders" class="p-2 px-3 rounded-3 tb-link">Lịch sử đơn hàng</a>
+        <hr class="my-1">
+        <a href="/logout" class="p-2 px-3 rounded-3 text-danger">Đăng xuất</a>
+      </div>
+    </aside>
+
+    <div class="col-lg-9 d-flex flex-column gap-4">
+      <section id="info" class="tb-card p-4">
+        <h2 class="fs-5 fw-bold mb-3">Thông tin cá nhân</h2>
+        <form action="/profile/info" method="post" class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" style="font-size:14px">Họ và tên</label>
+            <input name="full_name" value="<%= currentUser.full_name %>" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold" style="font-size:14px">Email đăng nhập</label>
+            <input value="<%= currentUser.email %>" class="form-control bg-light" readonly>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="tb-btn-primary">Lưu thay đổi</button>
+          </div>
+        </form>
+        <hr>
+        <h3 class="fs-6 fw-bold mb-3">Đổi mật khẩu</h3>
+        <form action="/profile/password" method="post" class="row g-3">
+          <div class="col-md-4"><label class="form-label fw-semibold" style="font-size:13px">Mật khẩu hiện tại</label><input type="password" name="old_password" class="form-control" required></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" style="font-size:13px">Mật khẩu mới</label><input type="password" name="new_password" class="form-control" minlength="6" required></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" style="font-size:13px">Xác nhận mật khẩu mới</label><input type="password" name="confirm_password" class="form-control" minlength="6" required></div>
+          <div class="col-12"><button type="submit" class="btn btn-dark fw-semibold rounded-3">Cập nhật mật khẩu</button></div>
+        </form>
+      </section>
+
+      <section id="addresses" class="tb-card p-4">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <h2 class="fs-5 fw-bold m-0">Sổ địa chỉ</h2>
+          <span class="text-secondary" style="font-size:13px"><%= addresses.length %> địa chỉ · mặc định được điền sẵn khi đặt hàng</span>
+        </div>
+        <div class="d-flex flex-column gap-2 mb-3">
+          <% addresses.forEach(a => { %>
+            <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center gap-3 <%= Number(a.is_default) === 1 ? 'border-danger bg-danger bg-opacity-10' : '' %>">
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <strong><%= a.label %></strong>
+                  <% if (Number(a.is_default) === 1) { %><span class="tb-badge" style="background:#b3001b;color:#fff">Mặc định</span><% } %>
+                </div>
+                <div class="text-secondary mt-1" style="font-size:14px"><%= a.full_address %></div>
+              </div>
+              <div class="d-flex gap-2 flex-shrink-0">
+                <% if (Number(a.is_default) !== 1) { %>
+                  <form action="/profile/addresses/<%= a.address_id %>/default" method="post"><button class="btn btn-sm btn-outline-danger rounded-3">Đặt mặc định</button></form>
+                <% } %>
+                <form action="/profile/addresses/<%= a.address_id %>/delete" method="post"><button class="btn btn-sm btn-outline-secondary rounded-3">Xóa</button></form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+        <form action="/profile/addresses" method="post" class="bg-light border rounded-3 p-3 row g-2">
+          <div class="col-md-3"><select name="label" class="form-select"><option>Nhà riêng</option><option>Cơ quan</option><option>Khác</option></select></div>
+          <div class="col-md-6"><input name="full_address" class="form-control" placeholder="Số nhà, đường, phường/xã, TP..." required></div>
+          <div class="col-md-3"><button type="submit" class="btn btn-dark w-100 fw-semibold">Thêm địa chỉ</button></div>
+        </form>
+      </section>
+
+      <section id="phones" class="tb-card p-4">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <h2 class="fs-5 fw-bold m-0">Số điện thoại</h2>
+          <span class="text-secondary" style="font-size:13px"><%= phones.length %> số · dùng liên hệ giao hàng</span>
+        </div>
+        <div class="d-flex flex-column gap-2 mb-3">
+          <% phones.forEach(p => { %>
+            <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center gap-3 <%= Number(p.is_default) === 1 ? 'border-danger bg-danger bg-opacity-10' : '' %>">
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <strong><%= p.label %></strong>
+                  <% if (Number(p.is_default) === 1) { %><span class="tb-badge" style="background:#b3001b;color:#fff">Mặc định</span><% } %>
+                </div>
+                <div class="fw-bold mt-1"><%= p.phone_number %></div>
+              </div>
+              <div class="d-flex gap-2 flex-shrink-0">
+                <% if (Number(p.is_default) !== 1) { %>
+                  <form action="/profile/phones/<%= p.phone_id %>/default" method="post"><button class="btn btn-sm btn-outline-danger rounded-3">Đặt mặc định</button></form>
+                <% } %>
+                <form action="/profile/phones/<%= p.phone_id %>/delete" method="post"><button class="btn btn-sm btn-outline-secondary rounded-3">Xóa</button></form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+        <form action="/profile/phones" method="post" class="bg-light border rounded-3 p-3 row g-2">
+          <div class="col-md-3"><select name="label" class="form-select"><option>Số chính</option><option>Số phụ</option><option>Người thân</option></select></div>
+          <div class="col-md-6"><input name="phone_number" class="form-control" placeholder="10 chữ số (VD: 0987654321)" required></div>
+          <div class="col-md-3"><button type="submit" class="btn btn-dark w-100 fw-semibold">Thêm SĐT</button></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>

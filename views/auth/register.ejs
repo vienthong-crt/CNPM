@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/techbox.css">
+</head>
+<body>
+<div class="tb-auth-split">
+  <div class="tb-auth-left">
+    <a href="/" class="d-flex align-items-center gap-2 text-white fw-bolder fs-4">
+      <span class="rounded-3 bg-white bg-opacity-25 d-inline-flex align-items-center justify-content-center" style="width:40px;height:40px">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+      </span>
+      Techbox
+    </a>
+    <div>
+      <h1 class="fw-bolder mb-3" style="font-size:38px;line-height:1.18">Tạo tài khoản khách hàng</h1>
+      <p class="opacity-90" style="font-size:16px">Chỉ mất một phút để lưu giỏ hàng, đặt hàng nhanh chóng và quản lý sổ địa chỉ giao hàng.</p>
+      <ul class="opacity-90 ps-3 mt-3" style="font-size:15px;line-height:2">
+        <li>Lưu nhiều địa chỉ & số điện thoại nhận hàng</li>
+        <li>Theo dõi trạng thái từng đơn hàng trực tuyến</li>
+        <li>Đánh giá sản phẩm sau khi nhận hàng</li>
+      </ul>
+    </div>
+    <div class="opacity-75" style="font-size:13px">© 2026 Techbox · <%= store.address %></div>
+  </div>
+  <div class="d-flex align-items-center justify-content-center p-4 bg-light">
+    <div class="tb-card p-4 p-md-5 w-100" style="max-width:480px">
+      <div class="btn-group w-100 mb-4 p-1 rounded-3" style="background:#f1f3f6">
+        <a href="/login" class="btn text-secondary fw-semibold rounded-3">Đăng nhập</a>
+        <a href="/register" class="btn btn-light fw-bold shadow-sm rounded-3">Đăng ký</a>
+      </div>
+      <h2 class="fw-bold fs-4 mb-1">Tạo tài khoản mới</h2>
+      <p class="text-secondary mb-3" style="font-size:14px">Điền đầy đủ thông tin bên dưới. Các trường đều bắt buộc.</p>
+      <% if (error) { %><div class="alert alert-danger py-2" style="font-size:14px"><%= error %></div><% } %>
+      <form action="/register" method="post" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label fw-semibold mb-1" style="font-size:14px">Họ và tên</label>
+          <input name="full_name" value="<%= form.full_name || '' %>" class="form-control" placeholder="Nguyễn Văn A" required>
+        </div>
+        <div>
+          <label class="form-label fw-semibold mb-1" style="font-size:14px">Email</label>
+          <input type="email" name="email" value="<%= form.email || '' %>" class="form-control" placeholder="ten@email.com" required>
+        </div>
+        <div>
+          <label class="form-label fw-semibold mb-1" style="font-size:14px">Số điện thoại</label>
+          <input type="tel" name="phone" value="<%= form.phone || '' %>" class="form-control" placeholder="10 chữ số (VD: 0912345678)" required>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label fw-semibold mb-1" style="font-size:14px">Mật khẩu</label>
+            <input type="password" name="password" class="form-control" placeholder="Tối thiểu 6 ký tự" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold mb-1" style="font-size:14px">Xác nhận mật khẩu</label>
+            <input type="password" name="confirm_password" class="form-control" placeholder="Nhập lại mật khẩu" required>
+          </div>
+        </div>
+        <button type="submit" class="tb-btn-primary py-3 mt-1">Đăng ký</button>
+      </form>
+      <div class="text-center mt-3" style="font-size:14px">Đã có tài khoản? <a href="/login" class="fw-bold" style="color:#b3001b">Đăng nhập</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

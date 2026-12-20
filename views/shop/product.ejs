@@ -1,0 +1,90 @@
+<%- include('../partials/header') %>
+<main class="container py-4">
+  <nav class="mb-3 text-secondary" style="font-size:14px">
+    <a href="/" class="tb-link">Trang chủ</a> /
+    <a href="/?category=<%= product.category_id %>" class="tb-link"><%= product.category_name %></a> /
+    <span class="text-dark fw-semibold"><%= product.product_name %></span>
+  </nav>
+
+  <div class="tb-card p-4 mb-4">
+    <div class="row g-4 align-items-start">
+      <div class="col-md-5">
+        <div class="rounded-4 d-flex align-items-center justify-content-center p-4" style="background:#f1f3f6;min-height:320px">
+          <img src="<%= product.image_url %>" alt="<%= product.product_name %>" style="max-width:100%;max-height:280px">
+        </div>
+      </div>
+      <div class="col-md-7 d-flex flex-column gap-3">
+        <div>
+          <span class="tb-badge tb-badge-info mb-2"><%= product.category_name %></span>
+          <h1 class="fw-bolder m-0" style="font-size:28px"><%= product.product_name %></h1>
+        </div>
+        <div class="d-flex align-items-center gap-2" style="font-size:14px">
+          <span style="color:#d97706;font-size:18px">★</span>
+          <strong><%= product.avg_rating ? Number(product.avg_rating).toFixed(1) : 'Chưa có' %></strong>
+          <span class="text-secondary">· <%= product.review_count %> đánh giá từ người mua</span>
+        </div>
+        <div class="p-3 rounded-3" style="background:#fff5f6;border:1px solid #f7ccd2">
+          <div class="fw-bolder" style="font-size:32px;color:#b3001b"><%= formatVnd(product.price) %></div>
+          <div class="text-secondary" style="font-size:13px">Giá niêm yết đã gồm VAT · Không phát sinh phụ phí</div>
+        </div>
+        <div>
+          <% if (Number(product.stock_quantity) === 0) { %>
+            <span class="tb-badge tb-badge-danger">Tạm hết hàng</span>
+          <% } else if (Number(product.stock_quantity) < 5) { %>
+            <span class="tb-badge tb-badge-warn">Sắp hết · còn <%= product.stock_quantity %> sản phẩm</span>
+          <% } else { %>
+            <span class="tb-badge tb-badge-ok">Còn <%= product.stock_quantity %> sản phẩm trong kho</span>
+          <% } %>
+        </div>
+        <% if (Number(product.stock_quantity) > 0) { %>
+          <form action="/cart/add" method="post" class="d-flex align-items-end gap-3 flex-wrap pt-2">
+            <input type="hidden" name="product_id" value="<%= product.product_id %>">
+            <div>
+              <label class="form-label fw-semibold mb-1" style="font-size:14px">Số lượng</label>
+              <input type="number" name="quantity" value="1" min="1" max="<%= product.stock_quantity %>" class="form-control fw-bold text-center" style="width:96px;height:46px">
+            </div>
+            <button type="submit" class="tb-btn-primary px-4" style="height:46px">Thêm vào giỏ hàng</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="tb-card p-4 h-100">
+        <h2 class="fs-5 fw-bold mb-3">Thông số kỹ thuật</h2>
+        <ul class="list-group list-group-flush">
+          <% specs.forEach(sp => { const parts = sp.split(':'); %>
+            <li class="list-group-item px-0 d-flex justify-content-between gap-3" style="font-size:14px">
+              <span class="text-secondary fw-semibold"><%= parts.length > 1 ? parts[0] : 'Thông tin' %></span>
+              <span class="text-end fw-medium"><%= parts.length > 1 ? parts.slice(1).join(':').trim() : sp %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="tb-card p-4 h-100">
+        <h2 class="fs-5 fw-bold mb-3">Đánh giá từ người mua (<%= reviews.length %>)</h2>
+        <% if (!reviews.length) { %>
+          <div class="text-secondary" style="font-size:14px">Chưa có đánh giá nào cho sản phẩm này. Khách hàng có thể gửi đánh giá sau khi đơn hàng ở trạng thái Đã giao.</div>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% reviews.forEach(r => { %>
+              <div class="border rounded-3 p-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong><%= r.full_name %></strong>
+                  <span class="text-secondary" style="font-size:12px"><%= r.created_at %></span>
+                </div>
+                <div style="color:#d97706;font-size:15px"><%= '★'.repeat(r.rating) %><span class="text-secondary opacity-25"><%= '★'.repeat(5 - r.rating) %></span></div>
+                <% if (r.comment) { %><div class="mt-1" style="font-size:14px"><%= r.comment %></div><% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>
